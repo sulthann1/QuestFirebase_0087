@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "439601013432",
+    "project_id": "optic-pro-afec7",
+    "storage_bucket": "optic-pro-afec7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:439601013432:android:3b189f42385608897e0a4d",
+        "android_client_info": {
+          "package_name": "com.example.firebase"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCN90sNRhRZ275gf8fKQ0ZaLSmf6XOyAqA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
