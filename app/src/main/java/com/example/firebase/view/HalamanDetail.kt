@@ -49,9 +49,6 @@ fun DetailSiswaScreen(
     modifier: Modifier = Modifier,
     viewModel: DetailViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
-    val coroutineScope = rememberCoroutineScope()
-    val status = viewModel.statusUIDetail
-
     Scaffold(
         topBar = {
             SiswaTopAppBar(
@@ -61,23 +58,30 @@ fun DetailSiswaScreen(
             )
         },
         floatingActionButton = {
-            if (status is StatusUIDetail.Success) {
-                FloatingActionButton(
-                    onClick = { navigateToEditItem(status.satusiswa.id) },
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_large))
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = stringResource(R.string.edit)
-                    )
-                }
+            val uiState = viewModel.statusUIDetail
+            FloatingActionButton(
+                onClick = {
+                    when (uiState) {
+                        is StatusUIDetail.Success -> {
+                            uiState.satusiswa?.let { navigateToEditItem(it.id) }
+                        }
+                        else -> {}
+                    }
+                },
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_large))
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = stringResource(R.string.edit)
+                )
             }
         },
         modifier = modifier
     ) { innerPadding ->
+        val coroutineScope = rememberCoroutineScope()
         BodyDetailDataSiswa(
-            statusUIDetail = status,
+            statusUIDetail = viewModel.statusUIDetail,
             onDelete = {
                 coroutineScope.launch {
                     viewModel.hapusSatuSiswa()
@@ -104,31 +108,35 @@ private fun BodyDetailDataSiswa(
         var deleteConfirmationRequired by rememberSaveable { mutableStateOf(false) }
 
         when (statusUIDetail) {
-            is StatusUIDetail.Loading -> LoadingScreen()
-            is StatusUIDetail.Error -> Text(stringResource(R.string.gagal))
             is StatusUIDetail.Success -> {
-                DetailDataSiswa(
-                    siswa = statusUIDetail.satusiswa,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedButton(
-                    onClick = { deleteConfirmationRequired = true },
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.delete))
-                }
-                if (deleteConfirmationRequired) {
-                    DeleteConfirmationDialog(
-                        onDeleteConfirm = {
-                            deleteConfirmationRequired = false
-                            onDelete()
-                        },
-                        onDeleteCancel = { deleteConfirmationRequired = false },
-                        modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_medium))
+                statusUIDetail.satusiswa?.let { siswa ->
+                    DetailDataSiswa(
+                        siswa = siswa,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
+            is StatusUIDetail.Loading -> LoadingScreen()
+            is StatusUIDetail.Error -> Text(stringResource(R.string.gagal))
+        }
+
+        OutlinedButton(
+            onClick = { deleteConfirmationRequired = true },
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.delete))
+        }
+
+        if (deleteConfirmationRequired) {
+            DeleteConfirmationDialog(
+                onDeleteConfirm = {
+                    deleteConfirmationRequired = false
+                    onDelete()
+                },
+                onDeleteCancel = { deleteConfirmationRequired = false },
+                modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_medium))
+            )
         }
     }
 }
