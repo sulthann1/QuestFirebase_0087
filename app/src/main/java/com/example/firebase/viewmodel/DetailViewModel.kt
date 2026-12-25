@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 
 sealed interface StatusUIDetail {
-    data class Success(val satusiswa: Siswa) : StatusUIDetail
+    data class Success(val satusiswa: Siswa?) : StatusUIDetail
     object Error : StatusUIDetail
     object Loading : StatusUIDetail
 }
@@ -23,9 +23,9 @@ class DetailViewModel(
     private val repositorySiswa: RepositorySiswa
 ) : ViewModel() {
 
-    private val idSiswa: Long = checkNotNull(savedStateHandle[DestinasiDetail.itemIdArg])
-        .toString()
-        .toLong()
+    private val idSiswa: Long =
+        savedStateHandle.get<String>(DestinasiDetail.itemIdArg)?.toLong()
+            ?: error("idSiswa tidak ditemukan di SavedStateHandle")
 
     var statusUIDetail: StatusUIDetail by mutableStateOf(StatusUIDetail.Loading)
         private set
@@ -38,12 +38,7 @@ class DetailViewModel(
         viewModelScope.launch {
             statusUIDetail = StatusUIDetail.Loading
             statusUIDetail = try {
-                val siswa = repositorySiswa.getSatuSiswa(idSiswa)
-                if (siswa != null) {
-                    StatusUIDetail.Success(siswa)
-                } else {
-                    StatusUIDetail.Error
-                }
+                StatusUIDetail.Success(satusiswa = repositorySiswa.getSatuSiswa(idSiswa))
             } catch (e: IOException) {
                 StatusUIDetail.Error
             } catch (e: Exception) {
@@ -55,8 +50,9 @@ class DetailViewModel(
     suspend fun hapusSatuSiswa() {
         try {
             repositorySiswa.hapusSatuSiswa(idSiswa)
+            println("Sukses Hapus Data: $idSiswa")
         } catch (e: Exception) {
-            statusUIDetail = StatusUIDetail.Error
+            println("Gagal Hapus Data: ${e.message}")
         }
     }
 }
