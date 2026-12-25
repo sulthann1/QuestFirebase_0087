@@ -22,14 +22,14 @@ class EditViewModel(
     var uiStateSiswa by mutableStateOf(UIStateSiswa())
         private set
 
-    private val idSiswa: Long = checkNotNull(savedStateHandle[DestinasiEdit.itemIdArg])
-        .toString()
-        .toLong()
+    private val idSiswa: Long =
+        savedStateHandle.get<String>(DestinasiEdit.itemIdArg)?.toLong()
+            ?: error("idSiswa tidak ditemukan di SavedStateHandle")
 
     init {
         viewModelScope.launch {
             repositorySiswa.getSatuSiswa(idSiswa)?.let { siswa ->
-                uiStateSiswa = siswa.toUiStateSiswa(isEntryValid = true)
+                uiStateSiswa = siswa.toUiStateSiswa(true)
             }
         }
     }
@@ -49,7 +49,12 @@ class EditViewModel(
 
     suspend fun editSatuSiswa() {
         if (validasiInput(uiStateSiswa.detailSiswa)) {
-            repositorySiswa.editSatuSiswa(idSiswa, uiStateSiswa.detailSiswa.toDataSiswa())
+            try {
+                repositorySiswa.editSatuSiswa(idSiswa, uiStateSiswa.detailSiswa.toDataSiswa())
+                println("Update Sukses: $idSiswa")
+            } catch (e: Exception) {
+                println("Update Error: ${e.message}")
+            }
         }
     }
 }
