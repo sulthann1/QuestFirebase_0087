@@ -1,4 +1,4 @@
-package com.example.firebase.view.controllNavigasi
+package com.example.firebase.view.controlNavigasi
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -40,48 +40,42 @@ fun HostNavigasi(
                 navigateToItemEntry = {
                     navController.navigate(DestinasiEntry.route)
                 },
-                navigateToItemUpdate = { id ->
-                    navController.navigate("${DestinasiDetail.route}/$id")
+                navigateToItemUpdate = {
+                    navController.navigate("${DestinasiDetail.route}/$it")
                 }
             )
         }
         composable(DestinasiEntry.route) {
             EntrySiswaScreen(
                 navigateBack = {
-                    navController.navigate(DestinasiHome.route) {
-                        popUpTo(DestinasiHome.route) { inclusive = true }
-                    }
+                    navController.navigate(DestinasiHome.route)
                 }
             )
         }
         composable(
             route = DestinasiDetail.routeWithArgs,
             arguments = listOf(navArgument(DestinasiDetail.itemIdArg) {
-                type = NavType.LongType
+                type = NavType.StringType
             })
         ) {
             DetailSiswaScreen(
-                navigateToEditItem = { id ->
-                    navController.navigate("${DestinasiEdit.route}/$id")
+                navigateToEditItem = {
+                    navController.navigate("${DestinasiEdit.route}/$it")
                 },
                 navigateBack = {
-                    navController.navigate(DestinasiHome.route) {
-                        popUpTo(DestinasiHome.route) { inclusive = true }
-                    }
+                    navController.navigate(DestinasiHome.route)
                 }
             )
         }
         composable(
             route = DestinasiEdit.routeWithArgs,
             arguments = listOf(navArgument(DestinasiEdit.itemIdArg) {
-                type = NavType.LongType
+                type = NavType.StringType
             })
         ) {
             EditSiswaScreen(
                 navigateBack = {
-                    navController.navigate(DestinasiHome.route) {
-                        popUpTo(DestinasiHome.route) { inclusive = true }
-                    }
+                    navController.navigate(DestinasiHome.route)
                 },
                 onNavigateUp = {
                     navController.navigateUp()
